@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>LayerExtract - PSD Layer Extractor</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Theme Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#1773cf",
+                        secondary: "#0ea5e9",
+                        "background-dark": "#0f1115",
+                        "surface-dark": "#161b22",
+                        "border-dark": "#2a313c",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "body": ["Space Grotesk", "sans-serif"],
+                    },
+                    backgroundImage: {
+                        'hero-glow': 'radial-gradient(circle at center, rgba(23, 115, 207, 0.15) 0%, rgba(15, 17, 21, 0) 70%)',
+                        'grid-pattern': "url(\"data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h40v40H0V0zm1 1h38v38H1V1z' fill='%232a313c' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E\")",
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out 3s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: "Space Grotesk", sans-serif;
+        }
+
+        .glass-panel {
+            background: rgba(22, 27, 34, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card-hover:hover {
+            background: rgba(30, 36, 46, 0.8);
+            border-color: rgba(23, 115, 207, 0.5);
+            box-shadow: 0 0 20px rgba(23, 115, 207, 0.15);
+        }
+
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .preserve-3d {
+            transform-style: preserve-3d;
+        }
+
+        .rotate-y-12 {
+            transform: rotateY(12deg) rotateX(5deg);
+        }
+
+        .rotate-y-n12 {
+            transform: rotateY(-12deg) rotateX(5deg);
+        }
+
+        .checkerboard {
+            background-image:
+                linear-gradient(45deg, #1a1a25 25%, transparent 25%),
+                linear-gradient(-45deg, #1a1a25 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #1a1a25 75%),
+                linear-gradient(-45deg, transparent 75%, #1a1a25 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+        }
+    </style>
+</head>
+
+<body class="bg-background-dark text-white overflow-x-hidden">
+    <div class="relative flex min-h-screen flex-col">
+        <!-- Header -->
+        <header class="fixed top-0 z-50 w-full border-b border-border-dark bg-background-dark/80 backdrop-blur-md">
+            <div class="px-4 md:px-10 py-4 flex items-center justify-between max-w-[1400px] mx-auto w-full">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="flex items-center justify-center size-8 rounded bg-gradient-to-br from-primary to-secondary text-white">
+                        <span class="material-symbols-outlined">layers</span>
+                    </div>
+                    <h2 class="text-white text-xl font-bold tracking-tight">LayerExtract</h2>
+                </div>
+                <div class="flex items-center gap-2 text-slate-400 text-sm">
+                    <span class="material-symbols-outlined text-secondary text-sm">lock</span>
+                    100% Browser-Based • No Uploads
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 pt-24 pb-12">
+            <!-- Hero Section -->
+            <section class="relative px-4 py-8 md:py-12 overflow-hidden" id="heroSection">
+                <!-- Background -->
+                <div class="absolute inset-0 bg-grid-pattern opacity-[0.15] pointer-events-none"></div>
+                <div
+                    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-hero-glow rounded-full blur-3xl pointer-events-none">
+                </div>
+
+                <div class="max-w-[1200px] mx-auto relative z-10 flex flex-col items-center">
+                    <div class="text-center max-w-3xl mb-8">
+                        <div
+                            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-dark border border-border-dark mb-4">
+                            <span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+                            <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">Browser-Based
+                                Tool</span>
+                        </div>
+                        <h1
+                            class="text-4xl md:text-6xl font-bold tracking-tight mb-4 bg-clip-text text-transparent bg-gradient-to-b from-white to-slate-400">
+                            Unlock Your<br />Design Files
+                        </h1>
+                        <p class="text-slate-400 text-lg font-light leading-relaxed max-w-2xl mx-auto">
+                            Extract layers, images & fonts from PSD files instantly. No uploads, no servers – everything
+                            runs in your browser.
+                        </p>
+                    </div>
+
+                    <!-- 3D Drop Zone -->
+                    <div class="w-full max-w-4xl relative perspective-1000">
+                        <!-- Floating Elements -->
+                        <div
+                            class="hidden lg:block absolute -left-24 top-10 w-48 h-64 glass-panel rounded-xl rotate-y-n12 animate-float z-0 border-l-4 border-l-secondary/50">
+                            <div class="p-4 space-y-3 opacity-50">
+                                <div class="h-2 w-1/2 bg-slate-600 rounded"></div>
+                                <div class="h-20 w-full bg-slate-700/50 rounded"></div>
+                                <div class="h-2 w-3/4 bg-slate-600 rounded"></div>
+                            </div>
+                        </div>
+                        <div
+                            class="hidden lg:block absolute -right-24 top-20 w-48 h-56 glass-panel rounded-xl rotate-y-12 animate-float-delayed z-0 border-r-4 border-r-primary/50">
+                            <div class="p-4 flex items-center justify-center h-full opacity-50">
+                                <span class="material-symbols-outlined text-6xl text-slate-600">image</span>
+                            </div>
+                        </div>
+
+                        <!-- Drop Zone -->
+                        <div class="relative z-10 bg-surface-dark/80 backdrop-blur-xl border border-border-dark rounded-2xl p-2 shadow-2xl ring-1 ring-white/5 group"
+                            id="dropZoneContainer">
+                            <div
+                                class="absolute -inset-[1px] bg-gradient-to-r from-primary via-secondary to-primary rounded-2xl opacity-20 group-hover:opacity-50 blur transition duration-500">
+                            </div>
+                            <label id="uploadZone"
+                                class="relative flex flex-col items-center justify-center w-full h-64 md:h-80 border-2 border-dashed border-slate-700 rounded-xl bg-background-dark/50 hover:bg-surface-dark/50 hover:border-primary/50 transition-all cursor-pointer overflow-hidden group/zone">
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-b from-transparent to-primary/5 opacity-0 group-hover/zone:opacity-100 transition-opacity">
+                                </div>
+                                <div class="flex flex-col items-center justify-center pt-5 pb-6 relative z-10">
+                                    <div
+                                        class="mb-4 p-4 rounded-full bg-surface-dark border border-border-dark shadow-lg group-hover/zone:scale-110 transition-transform duration-300">
+                                        <span
+                                            class="material-symbols-outlined text-4xl text-primary">cloud_upload</span>
+                                    </div>
+                                    <p class="mb-2 text-xl font-medium text-white">Drop PSD file here</p>
+                                    <p class="text-sm text-slate-400 mb-6">or click to browse local files</p>
+                                    <div class="flex gap-2">
+                                        <span
+                                            class="px-2 py-1 bg-slate-800 rounded text-xs text-slate-400 font-mono">.PSD</span>
+                                        <span
+                                            class="px-2 py-1 bg-slate-800 rounded text-xs text-slate-400 font-mono">.PSB</span>
+                                    </div>
+                                </div>
+                                <input type="file" class="hidden" id="fileInput" accept=".psd,.psb" />
+                            </label>
+                            <!-- Progress Bar -->
+                            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 w-[90%] md:w-[60%] h-1.5 bg-slate-800 rounded-full overflow-hidden hidden"
+                                id="progressBar">
+                                <div class="h-full bg-gradient-to-r from-primary to-secondary shadow-[0_0_10px_#0ea5e9] transition-all duration-300"
+                                    id="progressFill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="mt-6 text-slate-500 text-sm" id="statusText">
+                        <span class="material-symbols-outlined align-middle text-sm mr-1">lock</span>
+                        Secure processing. Files never leave your device.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Info Panel (hidden until file loaded) -->
+            <section class="px-4 max-w-[1200px] mx-auto hidden" id="infoSection">
+                <div class="border-y border-border-dark bg-surface-dark/30 py-8 rounded-xl mb-8">
+                    <div class="flex flex-wrap justify-between gap-8 md:gap-4 text-center md:text-left px-6">
+                        <div class="flex-1 min-w-[120px]">
+                            <div class="text-2xl md:text-3xl font-bold text-white mb-1" id="infoWidth">-</div>
+                            <div class="text-slate-500 text-xs font-medium uppercase tracking-wide">Width</div>
+                        </div>
+                        <div class="hidden md:block w-px bg-border-dark h-12 self-center"></div>
+                        <div class="flex-1 min-w-[120px]">
+                            <div class="text-2xl md:text-3xl font-bold text-white mb-1" id="infoHeight">-</div>
+                            <div class="text-slate-500 text-xs font-medium uppercase tracking-wide">Height</div>
+                        </div>
+                        <div class="hidden md:block w-px bg-border-dark h-12 self-center"></div>
+                        <div class="flex-1 min-w-[120px]">
+                            <div class="text-2xl md:text-3xl font-bold text-white mb-1" id="infoLayers">-</div>
+                            <div class="text-slate-500 text-xs font-medium uppercase tracking-wide">Layers</div>
+                        </div>
+                        <div class="hidden md:block w-px bg-border-dark h-12 self-center"></div>
+                        <div class="flex-1 min-w-[120px]">
+                            <div class="text-2xl md:text-3xl font-bold text-white mb-1" id="infoImages">-</div>
+                            <div class="text-slate-500 text-xs font-medium uppercase tracking-wide">Images</div>
+                        </div>
+                        <div class="hidden md:block w-px bg-border-dark h-12 self-center"></div>
+                        <div class="flex-1 min-w-[120px]">
+                            <div class="text-2xl md:text-3xl font-bold text-white mb-1" id="infoFonts">-</div>
+                            <div class="text-slate-500 text-xs font-medium uppercase tracking-wide">Fonts</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap gap-4 justify-center mb-8" id="actions">
+                    <button
+                        class="px-6 py-3 bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-[0_0_20px_rgba(23,115,207,0.4)] transition-all transform hover:-translate-y-1 flex items-center gap-2"
+                        id="downloadAllBtn">
+                        <span class="material-symbols-outlined">folder_zip</span>
+                        Download All (ZIP)
+                    </button>
+                    <button
+                        class="px-6 py-3 bg-surface-dark border border-border-dark hover:bg-slate-800 text-white font-bold rounded-xl transition-all flex items-center gap-2"
+                        id="downloadCompositeBtn">
+                        <span class="material-symbols-outlined">image</span>
+                        Download Composite
+                    </button>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex gap-2 mb-6 border-b border-border-dark pb-4" id="tabs">
+                    <button class="tab px-6 py-2.5 rounded-lg font-medium transition-all bg-primary text-white"
+                        data-tab="images">
+                        <span class="material-symbols-outlined align-middle mr-1 text-lg">photo_library</span>
+                        Images
+                    </button>
+                    <button
+                        class="tab px-6 py-2.5 rounded-lg font-medium transition-all bg-surface-dark text-slate-400 hover:text-white"
+                        data-tab="fonts">
+                        <span class="material-symbols-outlined align-middle mr-1 text-lg">text_fields</span>
+                        Fonts
+                    </button>
+                </div>
+
+                <!-- Images Tab -->
+                <div class="tab-content" id="tab-images">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4" id="layersGrid">
+                    </div>
+                </div>
+
+                <!-- Fonts Tab -->
+                <div class="tab-content hidden" id="tab-fonts">
+                    <div class="space-y-3" id="fontsList"></div>
+                </div>
+            </section>
+
+            <!-- Features Grid (shown initially) -->
+            <section class="px-4 py-16 md:py-20 max-w-[1200px] mx-auto" id="featuresSection">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass-panel p-8 rounded-2xl glass-card-hover transition-all duration-300 group">
+                        <div
+                            class="w-12 h-12 rounded-lg bg-slate-800 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors">
+                            <span class="material-symbols-outlined text-primary text-2xl">photo_library</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Smart Asset Export</h3>
+                        <p class="text-slate-400 leading-relaxed text-sm">
+                            Automatically extracts all layers as PNG images. Preserves transparency and layer names
+                            perfectly.
+                        </p>
+                    </div>
+                    <div class="glass-panel p-8 rounded-2xl glass-card-hover transition-all duration-300 group">
+                        <div
+                            class="w-12 h-12 rounded-lg bg-slate-800 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors">
+                            <span class="material-symbols-outlined text-primary text-2xl">text_fields</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">Font Detection</h3>
+                        <p class="text-slate-400 leading-relaxed text-sm">
+                            Never guess the font again. We extract font names, weights, and sizes directly from text
+                            layers.
+                        </p>
+                    </div>
+                    <div class="glass-panel p-8 rounded-2xl glass-card-hover transition-all duration-300 group">
+                        <div
+                            class="w-12 h-12 rounded-lg bg-slate-800 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors">
+                            <span class="material-symbols-outlined text-primary text-2xl">cloud_off</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-3">100% Offline</h3>
+                        <p class="text-slate-400 leading-relaxed text-sm">
+                            Your files never leave your device. All processing happens locally in your browser for
+                            complete privacy.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="border-t border-border-dark bg-background-dark py-8">
+            <div
+                class="px-4 md:px-10 max-w-[1400px] mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-2 text-slate-500">
+                    <span class="material-symbols-outlined text-xl">layers</span>
+                    <span class="text-sm font-medium">LayerExtract • Browser-Based PSD Tool</span>
+                </div>
+                <div class="text-slate-500 text-sm">
+                    Built with @webtoon/psd
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script type="module">
+        import Psd from 'https://cdn.jsdelivr.net/npm/@webtoon/psd@0.4.0/+esm';
+
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        const statusText = document.getElementById('statusText');
+        const infoSection = document.getElementById('infoSection');
+        const featuresSection = document.getElementById('featuresSection');
+        const heroSection = document.getElementById('heroSection');
+        const layersGrid = document.getElementById('layersGrid');
+        const fontsList = document.getElementById('fontsList');
+
+        let psdData = null;
+        let extractedLayers = [];
+        let compositeBlob = null;
+
+        // Drag and drop
+        uploadZone.addEventListener('click', () => fileInput.click());
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('border-primary', 'bg-surface-dark/50');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('border-primary', 'bg-surface-dark/50');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('border-primary', 'bg-surface-dark/50');
+            const file = e.dataTransfer.files[0];
+            if (file && (file.name.endsWith('.psd') || file.name.endsWith('.psb'))) {
+                processPsd(file);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) processPsd(e.target.files[0]);
+        });
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => {
+                    t.classList.remove('bg-primary', 'text-white');
+                    t.classList.add('bg-surface-dark', 'text-slate-400');
+                });
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                tab.classList.remove('bg-surface-dark', 'text-slate-400');
+                tab.classList.add('bg-primary', 'text-white');
+                document.getElementById(`tab-${tab.dataset.tab}`).classList.remove('hidden');
+            });
+        });
+
+        async function processPsd(file) {
+            try {
+                progressBar.classList.remove('hidden');
+                updateStatus('Reading file...', 10);
+
+                const arrayBuffer = await file.arrayBuffer();
+                updateStatus('Parsing PSD...', 30);
+
+                psdData = Psd.parse(arrayBuffer);
+
+                document.getElementById('infoWidth').textContent = psdData.width + 'px';
+                document.getElementById('infoHeight').textContent = psdData.height + 'px';
+                document.getElementById('infoLayers').textContent = countLayers(psdData.children);
+
+                updateStatus('Extracting composite...', 50);
+                const compositePixels = await psdData.composite();
+                compositeBlob = await pixelsToBlob(compositePixels, psdData.width, psdData.height);
+
+                updateStatus('Extracting layers...', 60);
+                extractedLayers = [];
+                await extractLayers(psdData.children, []);
+
+                document.getElementById('infoImages').textContent = extractedLayers.length;
+
+                updateStatus('Rendering previews...', 80);
+                await displayLayers();
+                extractFonts(psdData.children);
+
+                updateStatus('✅ Done! ' + extractedLayers.length + ' images extracted', 100);
+
+                // Show results UI
+                featuresSection.classList.add('hidden');
+                heroSection.classList.add('py-4', 'md:py-8');
+                heroSection.classList.remove('py-8', 'md:py-12');
+                document.getElementById('dropZoneContainer').classList.add('hidden');
+                infoSection.classList.remove('hidden');
+
+                setTimeout(() => progressBar.classList.add('hidden'), 1000);
+
+            } catch (error) {
+                console.error('Error:', error);
+                updateStatus('❌ Error: ' + error.message, 0);
+            }
+        }
+
+        function updateStatus(text, progress) {
+            statusText.innerHTML = `<span class="material-symbols-outlined align-middle text-sm mr-1 text-secondary">hourglass_empty</span> ${text}`;
+            progressFill.style.width = progress + '%';
+        }
+
+        function countLayers(layers) {
+            let count = 0;
+            for (const layer of layers) {
+                count++;
+                if (layer.children) count += countLayers(layer.children);
+            }
+            return count;
+        }
+
+        async function extractLayers(layers, path) {
+            for (const layer of layers) {
+                if (layer.isHidden) continue;
+                const name = layer.name || 'Unnamed';
+                const currentPath = [...path, name];
+
+                if (layer.children && layer.children.length > 0) {
+                    try {
+                        if (layer.width > 0 && layer.height > 0) {
+                            const pixels = await layer.composite();
+                            if (pixels?.length > 0) {
+                                extractedLayers.push({ name: name + ' (Group)', path: currentPath.join('/'), width: layer.width, height: layer.height, pixels, isGroup: true });
+                            }
+                        }
+                    } catch (e) { }
+                    await extractLayers(layer.children, currentPath);
+                } else {
+                    try {
+                        if (layer.width > 0 && layer.height > 0) {
+                            const pixels = await layer.composite();
+                            if (pixels?.length > 0) {
+                                extractedLayers.push({ name, path: currentPath.join('/'), width: layer.width, height: layer.height, pixels, isGroup: false });
+                            }
+                        }
+                    } catch (e) { }
+                }
+            }
+        }
+
+        function extractFonts(layers, fonts = new Map()) {
+            for (const layer of layers) {
+                if (layer.text) {
+                    let fontName = layer.text.style?.font?.name || layer.text.style?.fontName || layer.text.font;
+                    if (fontName) fonts.set(fontName, (fonts.get(fontName) || 0) + 1);
+                }
+                if (layer.children) extractFonts(layer.children, fonts);
+            }
+
+            document.getElementById('infoFonts').textContent = fonts.size || findTextLayers(psdData.children).length;
+            fontsList.innerHTML = '';
+
+            if (fonts.size === 0) {
+                const textLayers = findTextLayers(psdData.children);
+                if (textLayers.length > 0) {
+                    fontsList.innerHTML = `<div class="glass-panel p-4 rounded-xl"><p class="text-slate-400 mb-4">📝 ${textLayers.length} text layers detected</p><div class="space-y-2">${textLayers.slice(0, 20).map(n => `<div class="flex justify-between items-center p-3 bg-slate-800/50 rounded-lg"><span class="text-white font-medium truncate">${n}</span><span class="text-xs text-slate-500">text layer</span></div>`).join('')}</div></div>`;
+                } else {
+                    fontsList.innerHTML = '<p class="text-slate-400 text-center py-8">No text layers found</p>';
+                }
+            } else {
+                fontsList.innerHTML = `<div class="glass-panel p-4 rounded-xl"><p class="text-slate-400 mb-4">🔤 ${fonts.size} fonts found</p><div class="space-y-2">${Array.from(fonts).map(([name, count]) => `<div class="flex justify-between items-center p-3 bg-slate-800/50 rounded-lg"><span class="text-white font-medium">${name}</span><span class="px-2 py-1 bg-primary/20 text-primary rounded text-sm">${count} layer${count > 1 ? 's' : ''}</span></div>`).join('')}</div></div>`;
+            }
+            return fonts;
+        }
+
+        function findTextLayers(layers, results = []) {
+            for (const layer of layers) {
+                if (!layer.children?.length) {
+                    const name = layer.name || '';
+                    if (name.includes(' ') || name.length > 10) results.push(name);
+                }
+                if (layer.children) findTextLayers(layer.children, results);
+            }
+            return results;
+        }
+
+        async function displayLayers() {
+            layersGrid.innerHTML = '';
+
+            // Composite first
+            const compositeCard = createLayerCard({ name: 'Composite', width: psdData.width, height: psdData.height, blob: compositeBlob });
+            layersGrid.appendChild(compositeCard);
+
+            for (const layer of extractedLayers) {
+                const blob = await pixelsToBlob(layer.pixels, layer.width, layer.height);
+                layersGrid.appendChild(createLayerCard({ ...layer, blob }));
+            }
+        }
+
+        function createLayerCard(layer) {
+            const card = document.createElement('div');
+            card.className = 'glass-panel rounded-xl overflow-hidden glass-card-hover transition-all duration-300 group';
+            card.innerHTML = `
+                <div class="aspect-square checkerboard flex items-center justify-center p-2 relative overflow-hidden">
+                    <img src="${URL.createObjectURL(layer.blob)}" class="max-w-full max-h-full object-contain" alt="${layer.name}">
+                </div>
+                <div class="p-3">
+                    <p class="text-white text-sm font-medium truncate mb-1">${layer.name}</p>
+                    <p class="text-slate-500 text-xs">${layer.width} × ${layer.height}</p>
+                </div>
+                <button class="w-full py-2 bg-primary/10 hover:bg-primary text-primary hover:text-white text-sm font-medium transition-all flex items-center justify-center gap-1">
+                    <span class="material-symbols-outlined text-sm">download</span>
+                    Download
+                </button>
+            `;
+            card.querySelector('button').onclick = () => downloadBlob(layer.blob, sanitizeName(layer.name) + '.png');
+            return card;
+        }
+
+        async function pixelsToBlob(pixels, width, height) {
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.createImageData(width, height);
+            imageData.data.set(new Uint8ClampedArray(pixels));
+            ctx.putImageData(imageData, 0, 0);
+            return new Promise(r => canvas.toBlob(r, 'image/png'));
+        }
+
+        function sanitizeName(name) {
+            return name.replace(/[^a-zA-Z0-9_-]/g, '_').substring(0, 50);
+        }
+
+        function downloadBlob(blob, filename) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+        }
+
+        // Download all as ZIP
+        document.getElementById('downloadAllBtn').addEventListener('click', async () => {
+            updateStatus('Creating ZIP...', 50);
+            const JSZip = (await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm')).default;
+            const zip = new JSZip();
+            zip.file('composite.png', compositeBlob);
+            for (const layer of extractedLayers) {
+                const blob = await pixelsToBlob(layer.pixels, layer.width, layer.height);
+                zip.file(sanitizeName(layer.name) + '.png', blob);
+            }
+            const content = await zip.generateAsync({ type: 'blob' });
+            downloadBlob(content, 'psd-extracted.zip');
+            updateStatus('✅ ZIP downloaded!', 100);
+        });
+
+        document.getElementById('downloadCompositeBtn').addEventListener('click', () => {
+            if (compositeBlob) downloadBlob(compositeBlob, 'composite.png');
+        });
+    </script>
+</body>
+
+</html>
